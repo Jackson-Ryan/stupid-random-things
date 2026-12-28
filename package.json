@@ -1,0 +1,11 @@
+{
+  "name": "stupid-random-things",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:hp": "npm --prefix harry-potter run build",
+    "build": "npm run build:hp && node scripts/build.mjs",
+    "assemble": "node scripts/build.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

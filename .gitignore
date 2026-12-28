@@ -1,0 +1,9 @@
+node_modules/
+dist/
+harry-potter/node_modules/
+harry-potter/dist/
+.wrangler/
+.DS_Store
+*.zip
+*.tar.gz
+*.log

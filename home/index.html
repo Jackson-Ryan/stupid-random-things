@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stupid Random Things</title>
+    <meta
+      name="description"
+      content="A personal collection of random, over-engineered one-off web experiments."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="grid-mask"></div>
+    </div>
+
+    <main class="shell">
+      <header class="hero">
+        <div class="brand-row">
+          <img src="/assets/icon.svg" alt="SR logo" class="brand-icon" width="52" height="52" />
+          <span class="badge">Personal Lab · Cloudflare Workers</span>
+        </div>
+        <h1>Stupid Random Things</h1>
+        <p class="subtitle">
+          Every random one-off idea gets its own self-contained folder and its own corner of the internet.
+          No roadmap, no polish quota — just fun experiments worth opening.
+        </p>
+        <div class="meta-bar">
+          <span id="project-count">Loading experiments…</span>
+          <span class="dot">•</span>
+          <a
+            href="https://github.com/Jackson-Ryan/stupid-random-things"
+            target="_blank"
+            rel="noreferrer"
+            class="repo-link"
+          >
+            GitHub Repository ↗
+          </a>
+        </div>
+      </header>
+
+      <section aria-label="Projects">
+        <div id="projects-grid" class="grid"></div>
+      </section>
+
+      <footer class="footer">
+        <p>Built one folder at a time. Drop a new project in the repo and add an entry to <code>projects.json</code>.</p>
+      </footer>
+    </main>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

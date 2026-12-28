@@ -1,0 +1,19 @@
+[
+  {
+    "id": "harry-potter",
+    "title": "Harry Potter — The Hogwarts Codex",
+    "path": "/harry-potter/",
+    "tagline": "An animated Wizarding World sanctuary with a living Marauder's Map, 24 custom 3D wands you can scroll and cast, orchestral Hedwig's Theme music, a 150+ entry Codex, Sorting Hat, Daily Prophet, Duelling Club, and cutting-edge browser magic.",
+    "tags": [
+      "3D Wands",
+      "Marauder's Map",
+      "Orchestral Audio",
+      "WebGL2 & Web Tech"
+    ],
+    "accent": "#d4af37",
+    "accentSecondary": "#9b1b30",
+    "icon": "⚡",
+    "status": "Live",
+    "added": "2026-12-28"
+  }
+]
