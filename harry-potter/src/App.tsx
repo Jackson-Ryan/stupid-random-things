@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { WizardProvider } from './context/WizardContext';
-import { EntranceOverlay } from './components/EntranceOverlay';
+import { SoundPrompt } from './components/SoundPrompt';
 import { LumosCursor } from './components/LumosCursor';
 import { Navbar } from './components/Navbar';
 import { AudioBar } from './components/AudioBar';
@@ -25,10 +25,11 @@ function readRoutePath(): string {
 
 export default function App() {
   const [route, setRoute] = useState<string>(() => readRoutePath());
-  const isTwinPortal =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('portal') === 'twin';
-  const [entered, setEntered] = useState<boolean>(isTwinPortal);
+  const [promptVisible, setPromptVisible] = useState(true);
+  const dismissPrompt = useCallback(() => setPromptVisible(false), []);
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const isTwinPortal = params?.get('portal') === 'twin';
+  const isThumbMode = params?.get('thumbMode') === '1';
 
   useEffect(() => {
     const onPop = () => setRoute(readRoutePath());
@@ -36,8 +37,9 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Global magical click chime on interactive elements
+  // Magical click chime on interactive elements
   useEffect(() => {
+    if (isThumbMode) return;
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -47,7 +49,7 @@ export default function App() {
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, []);
+  }, [isThumbMode]);
 
   const navigate = useCallback((pathAndQuery: string) => {
     const [pathOnly, search] = pathAndQuery.split('?');
@@ -67,6 +69,15 @@ export default function App() {
       commit();
     }
   }, []);
+
+  // Clean frameless studio view for Playwright 3D wand thumbnail capture
+  if (isThumbMode && route === '/wands') {
+    return (
+      <WizardProvider>
+        <WandVaultPage />
+      </WizardProvider>
+    );
+  }
 
   if (isTwinPortal) {
     return (
@@ -107,10 +118,10 @@ export default function App() {
   return (
     <WizardProvider>
       <LumosCursor />
-      {!entered && <EntranceOverlay onEnter={() => setEntered(true)} />}
       <Navbar currentPath={route} onNavigate={navigate} />
       <main>{page}</main>
-      <AudioBar />
+      <SoundPrompt visible={promptVisible} onDismiss={dismissPrompt} />
+      {!promptVisible && <AudioBar />}
     </WizardProvider>
   );
 }

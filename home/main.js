@@ -34,12 +34,16 @@ async function init() {
         const tags = (p.tags || [])
           .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
           .join('');
+        const thumb = p.image
+          ? `<div class="card-thumb"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>`
+          : '';
         return `
           <a
             class="card"
             href="${escapeHtml(p.path)}"
             style="--card-accent: ${accent}; --card-accent-2: ${accent2};"
           >
+            ${thumb}
             <div class="card-top">
               <div class="card-icon" aria-hidden="true">${escapeHtml(p.icon || '✦')}</div>
               <span class="status-pill">${escapeHtml(p.status || 'Live')}</span>

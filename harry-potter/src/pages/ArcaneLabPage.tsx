@@ -7,6 +7,8 @@ import { VanishingCabinet } from '../components/VanishingCabinet';
 import { soundEngine } from '../audio/soundEngine';
 import { useWizard } from '../context/WizardContext';
 
+const BASE = import.meta.env.BASE_URL;
+
 function matchHouseAura(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -20,17 +22,13 @@ function matchHouseAura(hex: string): string {
 
 export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPortal = false }) => {
   const { discoverSecret } = useWizard();
-  const [cauldronColor, setCauldronColor] = useState('#d4af37');
-  const [sampleMsg, setSampleMsg] = useState('Click “Cast Colovaria (EyeDropper)” to steal any pixel color from anywhere on your screen!');
+  const [cauldronColor, setCauldronColor] = useState('#c9a24b');
+  const [sampleMsg, setSampleMsg] = useState('Click “Cast Colovaria (EyeDropper)” to sample any pixel from anywhere on your screen!');
 
   const capabilities = useMemo(() => {
     const win = window as unknown as Record<string, unknown>;
     const hasWebGL2 = (() => {
-      try {
-        return !!document.createElement('canvas').getContext('webgl2');
-      } catch {
-        return false;
-      }
+      try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
     })();
     return [
       { label: 'WebGL2', ok: hasWebGL2 },
@@ -39,7 +37,6 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
       { label: 'EyeDropper', ok: 'EyeDropper' in win },
       { label: 'BroadcastChannel', ok: 'BroadcastChannel' in win },
       { label: 'ViewTransitions', ok: 'startViewTransition' in document },
-      { label: 'Vibration', ok: 'vibrate' in navigator },
     ];
   }, []);
 
@@ -47,7 +44,7 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
     const ED = (window as unknown as { EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper;
     if (!ED) {
       soundEngine.playSpell('colovaria');
-      setSampleMsg('Your browser does not support native OS EyeDropper (Chromium/Chrome/Edge does) — pick any hue with the swatch below!');
+      setSampleMsg('Native OS EyeDropper requires Chromium/Chrome/Edge — pick any hue with the swatch below!');
       return;
     }
     try {
@@ -64,7 +61,7 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
   if (isTwinPortal) {
     return (
       <div style={{ minHeight: '100vh', padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <h1 className="display-title" style={{ fontSize: '1.6rem', textAlign: 'center', marginBottom: 16 }}>
+        <h1 style={{ fontSize: '1.6rem', textAlign: 'center', marginBottom: 16, color: '#f8f2e4' }}>
           Vanishing Cabinet — Twin Link
         </h1>
         <VanishingCabinet isTwin />
@@ -74,28 +71,26 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
 
   return (
     <div className="page-shell">
-      <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <div className="section-header" style={{ paddingBottom: 8 }}>
-          <h1 className="display-title">Arcane Web-Tech Lab</h1>
-          <p>
-            Real, surprising browser superpowers disguised as Hogwarts enchantments — no plugins, no backend, 100% live in your browser.
-          </p>
+      <section className="wing-banner" style={{ marginBottom: 32, padding: '48px 0 36px' }}>
+        <img src={`${BASE}images/wing-arcane-lab.webp`} alt="" className="wing-banner-img" />
+        <div className="wing-banner-scrim" />
+        <div className="container wing-banner-content">
+          <span className="eyebrow">◆ The Room of Requirement · 7th Floor ◆</span>
+          <h1>Arcane Web-Tech Lab</h1>
+          <p>Five surprising modern browser APIs disguised as Hogwarts enchantments — running 100% locally in your browser with zero plugins or backend.</p>
         </div>
+      </section>
 
-        {/* Browser Capability Inspector */}
-        <section className="ornate-card" style={{ padding: 16, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          <span style={{ fontFamily: 'var(--font-heading)', fontSize: '0.78rem', color: 'var(--accent-bright)', marginRight: 8 }}>
-            <Sparkles size={13} style={{ verticalAlign: -2, marginRight: 4 }} />
-            Detected Browser Magic:
-          </span>
+      <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+        <section className="velvet-panel" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <span className="eyebrow" style={{ marginRight: 6 }}><Sparkles size={12} /> Browser APIs:</span>
           {capabilities.map((c) => (
             <span
               key={c.label}
               className="pill"
               style={{
-                borderColor: c.ok ? '#42b883' : 'rgba(255,255,255,0.14)',
-                color: c.ok ? '#8ef0c0' : '#8a8298',
-                background: c.ok ? 'rgba(66,184,131,0.14)' : 'rgba(255,255,255,0.03)',
+                borderColor: c.ok ? '#4dd096' : 'rgba(255,255,255,0.16)',
+                color: c.ok ? '#9df5cc' : '#a09eb2',
               }}
             >
               {c.ok ? '●' : '○'} {c.label}
@@ -103,49 +98,41 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
           ))}
         </section>
 
-        {/* Experiment 1: Voice & Gesture Spells */}
-        <section className="ornate-card" style={{ padding: 24 }}>
-          <div style={{ marginBottom: 14 }}>
-            <span className="pill" style={{ marginBottom: 6 }}>Web Speech API + Pointer Gestures</span>
-            <h2 style={{ fontSize: '1.45rem', color: 'var(--accent-bright)' }}>
-              <Wand2 size={18} style={{ verticalAlign: -3, marginRight: 8 }} />
-              1. Voice &amp; Gesture Spellcasting
-            </h2>
-          </div>
+        <section className="velvet-panel" style={{ padding: 28 }}>
+          <span className="eyebrow">I · Web Speech API + Pointer Gestures</span>
+          <h2 style={{ fontSize: '1.5rem', color: '#f8f2e4', margin: '6px 0 16px' }}>
+            <Wand2 size={18} style={{ verticalAlign: -3, marginRight: 8, color: 'var(--gold-bright)' }} />
+            Voice &amp; Gesture Spellcasting
+          </h2>
           <SpellGesturePad />
         </section>
 
-        {/* Experiment 2: The Pensieve WebGL2 Fluid */}
-        <section className="ornate-card" style={{ padding: 24 }}>
-          <div style={{ marginBottom: 14 }}>
-            <span className="pill" style={{ marginBottom: 6 }}>WebGL2 Custom GLSL Fragment Shader</span>
-            <h2 style={{ fontSize: '1.45rem', color: 'var(--accent-bright)' }}>2. The Pensieve — Swirling Memories</h2>
-          </div>
+        <section className="velvet-panel" style={{ padding: 28 }}>
+          <span className="eyebrow">II · WebGL2 GLSL Domain-Warp Shader</span>
+          <h2 style={{ fontSize: '1.5rem', color: '#f8f2e4', margin: '6px 0 16px' }}>The Pensieve — Swirling Memories</h2>
           <PensieveFluidCanvas />
         </section>
 
-        {/* Experiment 3: Mirror of Erised */}
-        <section className="ornate-card" style={{ padding: 24 }}>
-          <div style={{ marginBottom: 14, textAlign: 'center' }}>
-            <span className="pill" style={{ marginBottom: 6 }}>WebRTC getUserMedia + Optical-Flow Tracking</span>
-            <h2 style={{ fontSize: '1.45rem', color: 'var(--accent-bright)' }}>
-              <Eye size={18} style={{ verticalAlign: -3, marginRight: 8 }} />
-              3. The Mirror of Erised
+        <section className="velvet-panel" style={{ padding: 28 }}>
+          <div style={{ textAlign: 'center', marginBottom: 18 }}>
+            <span className="eyebrow">III · WebRTC Camera &amp; Optical Flow</span>
+            <h2 style={{ fontSize: '1.5rem', color: '#f8f2e4', marginTop: 6 }}>
+              <Eye size={18} style={{ verticalAlign: -3, marginRight: 8, color: 'var(--gold-bright)' }} />
+              The Mirror of Erised
             </h2>
           </div>
           <MirrorOfErised />
         </section>
 
-        {/* Experiment 4: Colovaria Color-Stealing Cauldron */}
-        <section className="ornate-card" style={{ padding: 24 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 22, alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <span className="pill" style={{ alignSelf: 'flex-start' }}>Chromium Native EyeDropper API</span>
-              <h2 style={{ fontSize: '1.45rem', color: 'var(--accent-bright)' }}>
-                <Droplet size={18} style={{ verticalAlign: -3, marginRight: 8 }} />
-                4. Colovaria Color-Stealing Cauldron
+        <section className="velvet-panel" style={{ padding: 28 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 26, alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <span className="eyebrow">IV · Native EyeDropper API</span>
+              <h2 style={{ fontSize: '1.5rem', color: '#f8f2e4' }}>
+                <Droplet size={18} style={{ verticalAlign: -3, marginRight: 8, color: 'var(--gold-bright)' }} />
+                Colovaria Color-Stealing Cauldron
               </h2>
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>{sampleMsg}</p>
+              <p style={{ color: 'var(--text-soft)', fontSize: '0.96rem' }}>{sampleMsg}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                 <button type="button" className="gold-btn" onClick={() => void castEyeDropper()}>
                   <Droplet size={14} /> Cast Colovaria (EyeDropper)
@@ -164,7 +151,7 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
                   />
                 </label>
               </div>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.84rem', color: cauldronColor }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.84rem', color: 'var(--gold-bright)' }}>
                 Hex: {cauldronColor.toUpperCase()} · {matchHouseAura(cauldronColor)}
               </span>
             </div>
@@ -172,12 +159,12 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
             <div style={{ display: 'grid', placeItems: 'center' }}>
               <div
                 style={{
-                  width: 190,
-                  height: 150,
-                  borderRadius: '18px 18px 82px 82px',
-                  background: `radial-gradient(circle at 50% 18%, ${cauldronColor}, #110e15 72%)`,
-                  border: `3px solid ${cauldronColor}`,
-                  boxShadow: `0 0 42px ${cauldronColor}66, inset 0 18px 28px ${cauldronColor}88`,
+                  width: 210,
+                  height: 158,
+                  borderRadius: '18px 18px 86px 86px',
+                  background: `radial-gradient(circle at 50% 18%, ${cauldronColor}, #0d0f18 74%)`,
+                  border: `2px solid ${cauldronColor}`,
+                  boxShadow: `0 0 46px ${cauldronColor}66, inset 0 18px 28px ${cauldronColor}88`,
                   position: 'relative',
                 }}
               >
@@ -190,7 +177,7 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
                     height: 22,
                     borderRadius: '50%',
                     background: cauldronColor,
-                    filter: 'brightness(1.2)',
+                    filter: 'brightness(1.18)',
                     boxShadow: `0 0 24px ${cauldronColor}`,
                   }}
                 />
@@ -199,14 +186,12 @@ export const ArcaneLabPage: React.FC<{ isTwinPortal?: boolean }> = ({ isTwinPort
           </div>
         </section>
 
-        {/* Experiment 5: Vanishing Cabinet Multi-Window Portal */}
-        <section className="ornate-card" style={{ padding: 24 }}>
-          <div style={{ marginBottom: 14 }}>
-            <h2 style={{ fontSize: '1.45rem', color: 'var(--accent-bright)' }}>5. The Vanishing Cabinet Portal</h2>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '0.94rem' }}>
-              Open two browser windows side-by-side and send a Golden Snitch literally across window boundaries using real-time monitor coordinates!
-            </p>
-          </div>
+        <section className="velvet-panel" style={{ padding: 28 }}>
+          <span className="eyebrow">V · BroadcastChannel + screenX/screenY</span>
+          <h2 style={{ fontSize: '1.5rem', color: '#f8f2e4', margin: '6px 0 8px' }}>The Vanishing Cabinet Portal</h2>
+          <p style={{ color: 'var(--text-soft)', fontSize: '0.94rem', marginBottom: 16 }}>
+            Open two browser windows side-by-side and launch a Golden Snitch or Owl Post across physical window boundaries.
+          </p>
           <VanishingCabinet />
         </section>
       </div>
